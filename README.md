@@ -62,26 +62,6 @@ interview-analyzer/
 
 ## 🧪 API Endpoint
 
-### POST `/analyze`
-
-**Request:**
-```json
-{
-  "transcript": "He is supportive but avoids taking responsibility"
-}
-
-Response:
-
-{
-  "analysis": {
-    "evidence": [],
-    "score": 7,
-    "justification": "",
-    "kpi_mapping": [],
-    "gap_analysis": [],
-    "follow_up_questions": []
-  }
-}
 
 ▶️ Setup Instructions
 1. Clone repository
@@ -112,3 +92,25 @@ in browser.
 
 👨‍💻 Author
 Built by a developer exploring AI + Full-stack integration for real-world HR/psychology evaluation systems.
+
+### 🧩 Challenges Tackled
+
+### 1. Handling inconsistent LLM output
+- The model often returned unstructured or non-JSON responses.
+- **Solution:** Designed strict prompt engineering to force structured JSON-like output and filtered unwanted text in backend.
+
+### 2. Ollama integration issues
+- Faced connection errors and model response delays.
+- **Solution:** Used local Ollama server correctly with persistent endpoint (`http://localhost:11434`) and tested models independently before integrating.
+
+### 3. Ensuring clean API responses
+- LLM sometimes returned explanations in multiple languages or extra text.
+- **Solution:** Implemented response sanitization in backend to extract only relevant analysis.
+
+### 4. Frontend–Backend communication mismatch
+- Initial requests failed due to incorrect JSON formatting.
+- **Solution:** Standardized request body format and added proper `Content-Type: application/json`.
+
+### 5. Performance optimization
+- Larger models were slow for real-time analysis.
+- **Solution:** Used lightweight models like TinyLLaMA for faster inference during development.
