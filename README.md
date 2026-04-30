@@ -176,3 +176,8 @@ Built by a developer exploring AI + Full-stack integration for real-world HR/psy
 ### 5. Performance optimization
 - Larger models were slow for real-time analysis.
 - **Solution:** Used lightweight models like TinyLLaMA for faster inference during development.
+### 🧠 1. Transcript Input Interface
+Users can paste supervisor or interview transcripts into the input box.<img width="3072" height="1728" alt="Screenshot from 2026-04-30 16-42-56" src="https://github.com/user-attachments/assets/6ad60532-4281-49f5-8d05-d8e66abb5a4d" />
+
+### 📊 2. AI Analysis Output
+The system generates structured insights including evidence, score, KPIs, and gaps.<img width="3072" height="1728" alt="Screenshot from 2026-04-30 16-59-33" src="https://github.com/user-attachments/assets/944f684c-8ae6-4584-b3c1-ad10e5403ad0" />
