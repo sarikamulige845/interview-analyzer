@@ -65,7 +65,7 @@ interview-analyzer/
 
 ▶️ Setup Instructions
 1. Clone repository
-git clone https://github.com/your-username/interview-analyzer.git
+git clone https://github.com/sarikamulige845/interview-analyzer.git
 cd interview-analyzer
 
 
