@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interview Analyzer</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d0f12;
+            --surface: #14171c;
+            --surface2: #1c2028;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.13);
+            --text: #e8eaf0;
+            --muted: #7a8090;
+            --accent: #7ee8b0;
+            --accent2: #3dd68c;
+            --warn: #f0c060;
+            --danger: #f07070;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 2rem 2.5rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+        }
+
+        header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.7rem;
+            font-weight: 400;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        .header-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .status-pill {
+            margin-left: auto;
+            font-size: 0.75rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            display: inline-block;
+            margin-right: 6px;
+            transition: background 0.3s;
+        }
+
+        .status-dot.online {
+            background: var(--accent2);
+            box-shadow: 0 0 6px var(--accent2);
+        }
+
+        .status-dot.error {
+            background: var(--danger);
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            flex: 1;
+            height: calc(100vh - 80px);
+        }
+
+        .panel-left {
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 2.5rem;
+            gap: 1.25rem;
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        textarea {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            padding: 1.25rem;
+            resize: none;
+            outline: none;
+            min-height: 320px;
+            transition: border-color 0.2s;
+        }
+
+        textarea::placeholder {
+            color: var(--muted);
+        }
+
+        textarea:focus {
+            border-color: var(--border2);
+        }
+
+        .char-count {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-align: right;
+            margin-top: -0.75rem;
+        }
+
+        .char-count.warn {
+            color: var(--warn);
+        }
+
+        .char-count.danger {
+            color: var(--danger);
+        }
+
+        .example-btn {
+            background: none;
+            border: 1px dashed var(--border2);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-family: 'DM Sans', sans-serif;
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .example-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(126, 232, 176, 0.04);
+        }
+
+        .analyze-btn {
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            color: #0a1a12;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.85rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            background: var(--accent2);
+            transform: translateY(-1px);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0, 0, 0, 0.2);
+            border-top-color: #0a1a12;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .panel-right {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            color: var(--muted);
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            max-width: 260px;
+        }
+
+        .results {
+            padding: 2rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeUp 0.4s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .score-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 3px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .score-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+
+        .score-denom {
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .score-info .label {
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .score-info .behavior-text {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        .result-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .result-block .label {
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-block .label::before {
+            content: '';
+            width: 3px;
+            height: 12px;
+            border-radius: 2px;
+            background: var(--accent);
+            display: inline-block;
+        }
+
+        .evidence-quote {
+            font-family: 'DM Serif Display', serif;
+            font-style: italic;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text);
+            border-left: 2px solid var(--accent);
+            padding-left: 1rem;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .skill-chip {
+            background: rgba(240, 112, 112, 0.1);
+            border: 1px solid rgba(240, 112, 112, 0.25);
+            border-radius: 6px;
+            color: #f0a0a0;
+            font-size: 0.78rem;
+            padding: 0.3rem 0.7rem;
+        }
+
+        .questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .question-item {
+            background: var(--surface2);
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text);
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .q-num {
+            color: var(--accent);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .error-box {
+            background: rgba(240, 112, 112, 0.08);
+            border: 1px solid rgba(240, 112, 112, 0.25);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            color: #f0a0a0;
+            font-size: 0.85rem;
+            margin: 2rem 2.5rem;
+        }
+
+        .progress-steps {
+            padding: 2rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            padding: 0.4rem 0;
+        }
+
+        .step.active {
+            color: var(--text);
+        }
+
+        .step.done {
+            color: var(--accent);
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border2);
+            flex-shrink: 0;
+        }
+
+        .step.active .step-dot {
+            background: var(--warn);
+            box-shadow: 0 0 6px var(--warn);
+            animation: pulse 1s infinite;
+        }
+
+        .step.done .step-dot {
+            background: var(--accent);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        @media (max-width: 700px) {
+            main {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .panel-left {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Interview <span>Analyzer</span></h1>
+        <span class="header-sub">powered by TinyLlama</span>
+        <div class="status-pill">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">checking...</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="panel-left">
+            <div>
+                <div class="section-label">Interview Transcript</div>
+                <textarea id="transcript"
+                    placeholder="Paste the interview transcript here...&#10;&#10;Interviewer: Tell me about yourself.&#10;Candidate: I have 5 years of experience in..."
+                    maxlength="8000"></textarea>
+                <div class="char-count" id="charCount">0 / 8000</div>
+            </div>
+            <button class="example-btn" id="exampleBtn">↙ Load example transcript</button>
+            <button class="analyze-btn" id="analyzeBtn" disabled>
+                <span id="btnText">Analyze Interview</span>
+            </button>
+        </div>
+
+        <div class="panel-right" id="rightPanel">
+            <div class="empty-state">
+                <div class="empty-icon">◎</div>
+                <p>Paste an interview transcript on the left and click <strong>Analyze Interview</strong> to get
+                    AI-powered insights.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = "http://localhost:5000";
+        const transcriptEl = document.getElementById("transcript");
+        const charCountEl = document.getElementById("charCount");
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const btnText = document.getElementById("btnText");
+        const rightPanel = document.getElementById("rightPanel");
+        const statusDot = document.getElementById("statusDot");
+        const statusText = document.getElementById("statusText");
+
+        const EXAMPLE = `Interviewer: Can you walk me through your experience with system design?\n\nCandidate: Sure. At my last company I designed a microservices architecture that handled about two million requests per day. I split the monolith into six services — auth, user profile, orders, notifications, payment, and reporting. Each had its own database to avoid tight coupling. I used RabbitMQ for async messaging between services and Redis for caching hot data. The tricky part was the distributed transactions across payment and orders, which I solved with the saga pattern. We reduced P95 latency from 800ms to 140ms after the migration.\n\nInterviewer: How did you handle service failures?\n\nCandidate: We used circuit breakers with exponential backoff. Each service had health checks and we'd automatically reroute traffic. We also had a fallback to a degraded mode — so if recommendations went down, the site still worked, just without personalization.`;
+
+        async function checkHealth() {
+            try {
+                const res = await fetch(`${API_BASE}/test`, { signal: AbortSignal.timeout(3000) });
+                if (res.ok) { statusDot.className = "status-dot online"; statusText.textContent = "server online"; }
+                else throw new Error();
+            } catch { statusDot.className = "status-dot error"; statusText.textContent = "server offline"; }
+        }
+        checkHealth();
+        setInterval(checkHealth, 15000);
+
+        transcriptEl.addEventListener("input", () => {
+            const len = transcriptEl.value.length;
+            charCountEl.textContent = `${len.toLocaleString()} / 8,000`;
+            charCountEl.className = "char-count" + (len > 7500 ? " danger" : len > 6000 ? " warn" : "");
+            analyzeBtn.disabled = len < 20;
+        });
+
+        document.getElementById("exampleBtn").addEventListener("click", () => {
+            transcriptEl.value = EXAMPLE;
+            transcriptEl.dispatchEvent(new Event("input"));
+        });
+
+        const STEPS = [
+            "Extracting key evidence...",
+            "Evaluating candidate behavior...",
+            "Scoring performance...",
+            "Identifying missing skills...",
+            "Generating follow-up questions..."
+        ];
+
+        function showLoading() {
+            rightPanel.innerHTML = `<div class="progress-steps">${STEPS.map((s, i) => `
+      <div class="step ${i === 0 ? 'active' : ''}" id="step${i}">
+        <div class="step-dot"></div><span>${s}</span>
+      </div>`).join("")}</div>`;
+            let current = 0;
+            const interval = setInterval(() => {
+                const prev = document.getElementById(`step${current}`);
+                if (prev) prev.className = "step done";
+                current++;
+                if (current < STEPS.length) {
+                    const next = document.getElementById(`step${current}`);
+                    if (next) next.className = "step active";
+                } else clearInterval(interval);
+            }, 2200);
+            return interval;
+        }
+
+        function scoreColor(s) {
+            const n = parseInt(s);
+            return n >= 8 ? "#3dd68c" : n >= 5 ? "#f0c060" : "#f07070";
+        }
+
+        function parseQuestions(raw) {
+            return raw.split(/\n/).map(l => l.replace(/^\d+\.\s*/, "").trim()).filter(Boolean);
+        }
+
+        function parseSkills(raw) {
+            return raw.split(",").map(s => s.trim()).filter(Boolean);
+        }
+
+        function showResults(data) {
+            const { evidence, behavior, score, missingSkills, questions } = data;
+            const color = scoreColor(score);
+            const qs = parseQuestions(questions);
+            const skills = parseSkills(missingSkills);
+            rightPanel.innerHTML = `
+      <div class="results">
+        <div class="score-card">
+          <div class="score-ring" style="border-color:${color}">
+            <div class="score-number" style="color:${color}">${score.split("/")[0]}</div>
+            <div class="score-denom">/10</div>
+          </div>
+          <div class="score-info">
+            <div class="label">Overall Assessment</div>
+            <div class="behavior-text">${behavior}</div>
+          </div>
+        </div>
+        <div class="result-block">
+          <div class="label">Key Evidence</div>
+          <div class="evidence-quote">${evidence}</div>
+        </div>
+        <div class="result-block">
+          <div class="label">Missing Skills / Gaps</div>
+          <div class="skills-list">${skills.map(s => `<div class="skill-chip">${s}</div>`).join("")}</div>
+        </div>
+        <div class="result-block">
+          <div class="label">Suggested Follow-ups</div>
+          <div class="questions-list">${qs.map((q, i) => `
+            <div class="question-item">
+              <span class="q-num">0${i + 1}</span>
+              <span>${q}</span>
+            </div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+        }
+
+        function showError(msg) {
+            rightPanel.innerHTML = `<div class="error-box">⚠ ${msg}</div>`;
+        }
+
+        analyzeBtn.addEventListener("click", async () => {
+            const transcript = transcriptEl.value.trim();
+            if (!transcript) return;
+            analyzeBtn.disabled = true;
+            btnText.innerHTML = `<div class="spinner"></div> Analyzing...`;
+            const interval = showLoading();
+            try {
+                const res = await fetch(`${API_BASE}/analyze`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ transcript }),
+                });
+                clearInterval(interval);
+                if (!res.ok) {
+                    const err = await res.json();
+                    showError(err.error || "Something went wrong.");
+                } else {
+                    const data = await res.json();
+                    showResults(data.analysis);
+                }
+            } catch (err) {
+                clearInterval(interval);
+                showError("Cannot reach the server. Is it running on port 5000?");
+            } finally {
+                analyzeBtn.disabled = false;
+                btnText.textContent = "Analyze Interview";
+                transcriptEl.dispatchEvent(new Event("input"));
+            }
+        });
+    </script>
+
+</body>
+
+</html>
