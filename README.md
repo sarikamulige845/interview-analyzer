@@ -4,6 +4,26 @@ A full-stack AI web application that analyzes supervisor/interview transcripts u
 It generates structured insights including behavioral evidence, scoring, KPI mapping, gap analysis, and follow-up questions — designed for psychology interns or HR evaluators.
 
 ---
+## 📌 Problem Statement Alignment
+
+This project is designed in alignment with a real-world recruitment assignment focused on building a structured AI-driven analysis system for organizational decision-making.
+
+The system transforms unstructured supervisor/interview transcripts into a structured analytical report that supports evaluation, reflection, and decision-making in organizational contexts.
+
+It demonstrates principles of:
+- Management Information Systems (MIS)
+- Decision support systems
+- AI-assisted structured reporting
+- Human behavior analysis in organizational settings
+
+- ## 🎯 Objective
+
+To build a web-based AI system that:
+
+- Accepts supervisor or interview transcripts as input
+- Processes text using a local LLM (Ollama)
+- Generates structured, decision-ready insights for evaluators
+- Converts unstructured human communication into measurable analytical outputs
 
 ## 🚀 Features
 
@@ -16,7 +36,49 @@ It generates structured insights including behavioral evidence, scoring, KPI map
 - ❓ Suggests follow-up interview questions
 - 🎨 Clean and simple frontend UI
 
+- ## 🧠 System Design Approach
+
+This project follows an open system design approach similar to Management Information Systems (MIS):
+
+- **Input:** Unstructured transcript text
+- **Processing:** LLM-based natural language understanding (Ollama)
+- **Output:** Structured analytical report
+- **Feedback loop:** Allows iterative refinement of analysis
+
+The system mimics real-world organizational decision support systems where raw data is converted into actionable intelligence.
+
 ---
+## 📊 Structured Output Format
+
+The system generates the following structured components:
+
+### 1. Extracted Evidence
+- Direct quotes from transcript
+- Tagged as: Positive / Negative / Neutral
+
+### 2. Rubric Score (1–10)
+- AI-generated performance/behavior score
+- Justified with evidence
+
+### 3. KPI Mapping
+- Links behavior to organizational KPIs
+- Helps performance evaluation
+
+### 4. Gap Analysis
+- Identifies missing behavioral dimensions
+
+### 5. Suggested Follow-up Questions
+- 3–5 targeted questions for next evaluation round
+
+- ## 💡 Why This System is Important
+
+Modern organizations struggle with converting qualitative human interactions into structured evaluation metrics.
+
+This system helps bridge that gap by:
+- Reducing manual evaluation bias
+- Standardizing interview/supervisor assessments
+- Supporting data-driven HR decisions
+- Enhancing consistency in performance analysis
 
 ## 🏗️ Tech Stack
 
