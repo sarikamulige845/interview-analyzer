@@ -90,7 +90,7 @@ in browser.
 🤖 Switch to GPT / advanced LLMs
 📊 Dashboard analytics view
 
-👨‍💻 Author
+👨‍💻 Author:
 Built by a developer exploring AI + Full-stack integration for real-world HR/psychology evaluation systems.
 
 ### 🧩 Challenges Tackled
